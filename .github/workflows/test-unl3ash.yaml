@@ -1,0 +1,123 @@
+name: CI Tests unl3ash
+
+on:
+  push:
+    branches:
+      - 'main'
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - 'main'
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build TypeScript
+        run: npm run build
+
+      - name: Run tests
+        run: npm test
+
+  security:
+    needs: tests
+    runs-on: ubuntu-latest
+    outputs:
+      has-vulnerabilities: ${{ steps.scan.outputs.has-vulnerabilities }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Security scan with Grype
+        id: scan
+        run: |
+          # Install Grype
+          curl -sSfL https://raw.githubusercontent.com/anchore/grype/main/install.sh | sh -s -- -b /usr/local/bin
+
+          echo "## Security Scan Results" >> $GITHUB_STEP_SUMMARY
+
+          VULNS_FOUND=false
+
+          echo "### 🔍 Grype Vulnerability Scan" >> $GITHUB_STEP_SUMMARY
+          if grype dir:. --fail-on medium --quiet; then
+            echo "✅ No vulnerabilities found" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "⚠️ Vulnerabilities detected" >> $GITHUB_STEP_SUMMARY
+            echo '```' >> $GITHUB_STEP_SUMMARY
+            grype dir:. --by-cve >> $GITHUB_STEP_SUMMARY || true
+            echo '```' >> $GITHUB_STEP_SUMMARY
+            VULNS_FOUND=true
+          fi
+
+          echo "has-vulnerabilities=$VULNS_FOUND" >> $GITHUB_OUTPUT
+
+  notify:
+    needs: [tests, security]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send notification
+        run: |
+          # Determine status
+          TEST_OK=$([[ "${{ needs.tests.result }}" == "success" ]] && echo "true" || echo "false")
+          SECURITY_OK=$([[ "${{ needs.security.result }}" == "success" ]] && echo "true" || echo "false")
+          HAS_VULNS="${{ needs.security.outputs.has-vulnerabilities }}"
+
+          # Build status lines
+          if [[ "$TEST_OK" == "true" ]]; then
+            TEST_LINE="**Tests:** ✅ Passed"
+          else
+            TEST_LINE="**Tests:** ❌ Failed"
+          fi
+
+          if [[ "$SECURITY_OK" == "true" && "$HAS_VULNS" != "true" ]]; then
+            SECURITY_LINE="**Security:** ✅ Clean"
+          elif [[ "$SECURITY_OK" == "true" && "$HAS_VULNS" == "true" ]]; then
+            SECURITY_LINE="**Security:** ⚠️ Vulnerabilities detected"
+          else
+            SECURITY_LINE="**Security:** ❌ Scan failed"
+          fi
+
+          # Overall status
+          if [[ "$TEST_OK" == "true" && "$SECURITY_OK" == "true" ]]; then
+            if [[ "$HAS_VULNS" == "true" ]]; then
+              HEADER="⚠️ Tests passed - Security vulnerabilities found for ${{ github.repository }}"
+            else
+              HEADER="✅ All checks passed for ${{ github.repository }}"
+            fi
+          else
+            HEADER="❌ Pipeline failed for ${{ github.repository }}"
+          fi
+
+          WORKFLOW_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+
+          MESSAGE="$HEADER\n$TEST_LINE\n$SECURITY_LINE\n<$WORKFLOW_URL|View Pipeline Details>"
+
+          curl -X POST -H 'Content-type: application/json' \
+            --data "{\"text\":\"$MESSAGE\"}" \
+            ${{ secrets.SLACK_WEBHOOK_URL }}

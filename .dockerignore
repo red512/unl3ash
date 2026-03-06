@@ -1,0 +1,16 @@
+node_modules
+dist
+coverage
+*.test.ts
+*.spec.ts
+.env
+.env.*
+*.log
+.git
+.gitignore
+.nvmrc
+.eslintrc*
+jest.config*
+README.md
+terraform/
+.github/
