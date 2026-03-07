@@ -62,9 +62,14 @@ describe('unl3ash app', () => {
     });
 
     it('returns 500 on unexpected S3 error', async () => {
+      const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
       mockHeadObject.mockRejectedValueOnce(new Error('S3 connection error'));
       const res = await request(BASE_URL).get('/check-file?fileName=error.txt');
       expect(res.status).toBe(500);
+      expect(consoleSpy).toHaveBeenCalledWith(
+        expect.stringContaining('[Error]:')
+      );
+      consoleSpy.mockRestore();
     });
   });
 });
