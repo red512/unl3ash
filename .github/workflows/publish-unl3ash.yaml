@@ -60,7 +60,7 @@ jobs:
         with:
           images: ${{ steps.ecr-login.outputs.registry }}/unl3ash
           tags: |
-            type=sha,prefix=sha-
+            type=sha,prefix=
             type=raw,value=latest,enable={{is_default_branch}}
 
       - name: Set up QEMU
@@ -79,6 +79,21 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      - name: Update GitOps image tag
+        if: success() && github.event_name != 'pull_request'
+        env:
+          GITOPS_PAT: ${{ secrets.GITOPS_PAT }}
+        run: |
+          SHORT_SHA=$(echo "${{ github.sha }}" | cut -c1-7)
+          git clone https://x-access-token:${GITOPS_PAT}@github.com/red512/unl3ash-gitops.git
+          cd unl3ash-gitops
+          sed -i "s|tag: .*|tag: \"${SHORT_SHA}\"|" helm/unl3ash-helm-chart/values.yaml
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add helm/unl3ash-helm-chart/values.yaml
+          git commit -m "update image tag to ${SHORT_SHA}"
+          git push
 
       - name: Notify on success
         if: success() && github.event_name != 'pull_request'

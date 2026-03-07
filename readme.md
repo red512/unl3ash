@@ -113,7 +113,9 @@ curl "http://localhost:3000/check-file?fileName=k8s.png"
 
 
 **CD** (`publish-unl3ash.yaml`) — push to `main` or `unl3ash-v*` tags:
-`Tests -> Docker Build (multi-arch) -> Push to ECR (via OIDC) -> Slack Notification`
+`Tests -> Docker Build (multi-arch) -> Push to ECR (via OIDC) -> Update GitOps Image Tag -> Slack Notification`
+
+After a successful push to ECR, the pipeline automatically updates the image tag in `unl3ash-gitops` `values.yaml` with the commit hash, triggering ArgoCD to deploy the new version.
 <img width="895" height="119" alt="image" src="https://github.com/user-attachments/assets/b40e7ec0-6d09-4d54-8850-da96c5044dda" />
 
 
@@ -133,6 +135,7 @@ curl "http://localhost:3000/check-file?fileName=k8s.png"
 | Secret | Used by |
 |--------|---------|
 | `AWS_ECR_ROLE_ARN` | CD — OIDC role for ECR push |
+| `GITOPS_PAT` | CD — fine-grained PAT to push image tag to `unl3ash-gitops` |
 | `SLACK_WEBHOOK_URL` | CI/CD — build notifications |
 
 <!-- ![CI Results](docs/ci-results.png) -->
@@ -142,6 +145,13 @@ curl "http://localhost:3000/check-file?fileName=k8s.png"
 ## Infrastructure — `unl3ash-terraform`
 
 Terraform provisions all AWS resources using community modules.
+
+**Checkov** (`checkov.yaml`) — IaC security scanning on push/PR to `main`:
+`Terraform Scan -> Slack Notification`
+
+Known acceptable findings (demo scope) are suppressed via `.checkov.yml` with documented reasoning.
+
+<!-- ![Checkov Results](docs/checkov-results.png) -->
 
 ```bash
 cd unl3ash-terraform && terraform init && terraform plan && terraform apply
@@ -210,7 +220,7 @@ unl3ash-gitops/
 - **Container** — Non-root user, read-only filesystem, all capabilities dropped
 - **AWS Auth (App)** — IRSA with least-privilege S3 policy (`s3:GetObject`, `s3:ListBucket`)
 - **AWS Auth (CI)** — GitHub OIDC for keyless ECR push, scoped to `repo:red512/unl3ash:*`
-- **Scanning** — Grype in CI (fail on medium+ severity)
+- **Scanning** — Grype in CI (fail on medium+ severity), Checkov for Terraform IaC misconfigurations
 - **Network** — Private subnets for nodes, public access via ALB only
 - **S3** — Public access blocked, versioning enabled, AES256 encryption
 
