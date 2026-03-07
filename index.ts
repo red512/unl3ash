@@ -40,7 +40,9 @@ app.get('/check-file', async (req: Request, res: Response) => {
     if (error instanceof Error && error.name === 'NotFound') {
       res.status(404).send(`The file "${fileName}" does not exist in the bucket.`);
     } else {
-      console.log(`[Error]: ${error instanceof Error ? error.message : String(error)}`)
+      const err = error as Record<string, unknown>;
+      console.log(`[Error]: ${err?.name || 'Unknown'} - ${err?.message || String(error)}`);
+      if (err?.$metadata) console.log(`[Error metadata]:`, JSON.stringify(err.$metadata));
       res.status(500).send('An error occurred while checking the file.');
     }
   }
