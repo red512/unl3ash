@@ -1,5 +1,9 @@
 # unl3ash
 
+
+<img width="762" height="502" alt="image" src="https://github.com/user-attachments/assets/2e692217-1506-4e24-b609-5752ee90c273" />
+
+
 [![CI](https://img.shields.io/badge/CI-GitHub_Actions-blue.svg)](https://github.com/red512/unl3ash/actions)
 [![Node](https://img.shields.io/badge/Node.js-20-green.svg)](https://nodejs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.5-blue.svg)](https://www.typescriptlang.org/)
@@ -103,8 +107,26 @@ curl "http://localhost:3000/check-file?fileName=k8s.png"
 **CI** (`test-unl3ash.yaml`) — push/PR to `main`:
 `Lint -> Build -> Test -> Grype Security Scan -> Slack Notification`
 
+<img width="826" height="68" alt="image" src="https://github.com/user-attachments/assets/f4c81210-ac58-46f5-a0fd-4d9db158aa34" />
+
+
 **CD** (`publish-unl3ash.yaml`) — push to `main` or `unl3ash-v*` tags:
 `Tests -> Docker Build (multi-arch) -> Push to ECR (via OIDC) -> Slack Notification`
+<img width="895" height="119" alt="image" src="https://github.com/user-attachments/assets/b40e7ec0-6d09-4d54-8850-da96c5044dda" />
+
+
+
+#######################################################
+
+
+<img width="1089" height="624" alt="image" src="https://github.com/user-attachments/assets/1aee358e-1e24-4e16-af9e-ac30bf20461f" />
+
+
+###############  GRYPE OUTPUT  #########################
+
+<img width="1050" height="501" alt="image" src="https://github.com/user-attachments/assets/1bab59d3-84fb-4b5b-92af-92bc07075a59" />
+
+
 
 | Secret | Used by |
 |--------|---------|
