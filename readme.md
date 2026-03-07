@@ -192,8 +192,7 @@ unl3ash-terraform/
 
 ArgoCD watches this repo and auto-syncs the Helm chart to EKS with **auto-sync**, **self-heal**, and **prune** enabled.
 
-- **Deployment** — Non-root container, read-only filesystem, all capabilities dropped
-- **Service** — LoadBalancer (AWS ALB), port 80 -> 3000
+- **Deployment** — Non-root container, read-only filesystem- **Service** — LoadBalancer (AWS ALB), port 80 -> 3000
 - **HPA** — CPU-based autoscaling, 1-3 replicas at 80% threshold
 - **ServiceAccount** — Annotated with IRSA role ARN for S3 access
 
@@ -218,8 +217,7 @@ unl3ash-gitops/
 
 ## Security
 
-- **Container** — Non-root user, read-only filesystem, all capabilities dropped
-- **AWS Auth (App)** — IRSA with least-privilege S3 policy (`s3:GetObject`, `s3:ListBucket`)
+- **Container** — Non-root user, read-only filesystem- **AWS Auth (App)** — IRSA with least-privilege S3 policy (`s3:GetObject`, `s3:ListBucket`)
 - **AWS Auth (CI)** — GitHub OIDC for keyless ECR push, scoped to `repo:red512/unl3ash:*`
 - **Scanning** — Grype in CI (fail on medium+ severity), Checkov for Terraform IaC misconfigurations
 - **Network** — Private subnets for nodes, public access via ALB only
