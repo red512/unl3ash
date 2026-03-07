@@ -17,6 +17,10 @@ app.get('/healthz', (_req: Request, res: Response) => {
   res.status(200).send('ok');
 });
 
+app.get('/readyz', (_req: Request, res: Response) => {
+  res.status(200).send('ok');
+});
+
 app.get('/check-file', async (req: Request, res: Response) => {
   const fileName = req.query.fileName as string;
 
@@ -32,11 +36,11 @@ app.get('/check-file', async (req: Request, res: Response) => {
   try {
     await s3.headObject(params);
     res.status(200).send(`The file "${fileName}" exists in the bucket.`);
-  } catch (error: any) {
-    if (error.name === 'NotFound') {
+  } catch (error: unknown) {
+    if (error instanceof Error && error.name === 'NotFound') {
       res.status(404).send(`The file "${fileName}" does not exist in the bucket.`);
     } else {
-      console.log(`[Error]: ${error.message}`)
+      console.log(`[Error]: ${error instanceof Error ? error.message : String(error)}`)
       res.status(500).send('An error occurred while checking the file.');
     }
   }

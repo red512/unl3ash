@@ -9,13 +9,15 @@ jest.mock('@aws-sdk/client-s3', () => ({
 }));
 
 const TEST_PORT = '3099';
+const BASE_URL = `http://localhost:${TEST_PORT}`;
 
-describe('GET /check-file', () => {
+describe('unl3ash app', () => {
   beforeAll(() => {
     process.env.BUCKET_NAME = 'test-bucket';
     process.env.PORT = TEST_PORT;
     // Load the app after env vars and mocks are in place.
     // --forceExit in the test script closes the server after all tests complete.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     require('./index');
   });
 
@@ -23,35 +25,46 @@ describe('GET /check-file', () => {
     mockHeadObject.mockReset();
   });
 
-  it('returns 200 on /healthz', async () => {
-    const res = await request(`http://localhost:${TEST_PORT}`).get('/healthz');
-    expect(res.status).toBe(200);
-    expect(res.text).toBe('ok');
+  describe('health endpoints', () => {
+    it('GET /healthz returns 200 ok', async () => {
+      const res = await request(BASE_URL).get('/healthz');
+      expect(res.status).toBe(200);
+      expect(res.text).toBe('ok');
+    });
+
+    it('GET /readyz returns 200 ok', async () => {
+      const res = await request(BASE_URL).get('/readyz');
+      expect(res.status).toBe(200);
+      expect(res.text).toBe('ok');
+    });
   });
 
-  it('returns 400 when fileName query param is missing', async () => {
-    const res = await request(`http://localhost:${TEST_PORT}`).get('/check-file');
-    expect(res.status).toBe(400);
-  });
+  describe('GET /check-file', () => {
+    it('returns 400 with message when fileName param is missing', async () => {
+      const res = await request(BASE_URL).get('/check-file');
+      expect(res.status).toBe(400);
+      expect(res.text).toContain('file name');
+    });
 
-  it('returns 200 when the file exists in S3', async () => {
-    mockHeadObject.mockResolvedValueOnce({});
-    const res = await request(`http://localhost:${TEST_PORT}`).get('/check-file?fileName=exists.txt');
-    expect(res.status).toBe(200);
-    expect(res.text).toContain('exists.txt');
-  });
+    it('returns 200 with fileName in body when file exists in S3', async () => {
+      mockHeadObject.mockResolvedValueOnce({});
+      const res = await request(BASE_URL).get('/check-file?fileName=exists.txt');
+      expect(res.status).toBe(200);
+      expect(res.text).toContain('exists.txt');
+    });
 
-  it('returns 404 when the file does not exist in S3', async () => {
-    const notFoundErr = Object.assign(new Error('Not Found'), { name: 'NotFound' });
-    mockHeadObject.mockRejectedValueOnce(notFoundErr);
-    const res = await request(`http://localhost:${TEST_PORT}`).get('/check-file?fileName=missing.txt');
-    expect(res.status).toBe(404);
-    expect(res.text).toContain('missing.txt');
-  });
+    it('returns 404 with fileName in body when file does not exist in S3', async () => {
+      const notFoundErr = Object.assign(new Error('Not Found'), { name: 'NotFound' });
+      mockHeadObject.mockRejectedValueOnce(notFoundErr);
+      const res = await request(BASE_URL).get('/check-file?fileName=missing.txt');
+      expect(res.status).toBe(404);
+      expect(res.text).toContain('missing.txt');
+    });
 
-  it('returns 500 on unexpected S3 error', async () => {
-    mockHeadObject.mockRejectedValueOnce(new Error('S3 connection error'));
-    const res = await request(`http://localhost:${TEST_PORT}`).get('/check-file?fileName=error.txt');
-    expect(res.status).toBe(500);
+    it('returns 500 on unexpected S3 error', async () => {
+      mockHeadObject.mockRejectedValueOnce(new Error('S3 connection error'));
+      const res = await request(BASE_URL).get('/check-file?fileName=error.txt');
+      expect(res.status).toBe(500);
+    });
   });
 });
