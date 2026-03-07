@@ -86,7 +86,7 @@ jobs:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: |
           curl -X POST -H 'Content-type: application/json' \
-            --data "{\"text\":\"✅ unl3ash Docker image published successfully for ${{ github.repository }} - Tags: ${{ steps.meta.outputs.tags }}\"}" \
+            --data "{\"text\":\"✅ unl3ash Docker image published successfully for ${{ github.repository }} - Tags: ${{ steps.meta.outputs.version }}\"}" \
             "$SLACK_WEBHOOK_URL"
 
       - name: Notify on failure

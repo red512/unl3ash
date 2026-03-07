@@ -126,7 +126,6 @@ cd unl3ash-terraform && terraform init && terraform plan && terraform apply
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `cluster_name` | `unl3ash-eks` | EKS cluster name |
-| `cluster_version` | `1.31` | Kubernetes version |
 | `bucket_name` | `unl3ash-bucket` | S3 bucket name |
 | `worker_group_instance_type` | `["t3.medium"]` | EC2 instance types |
 | `github_repository` | `red512/unl3ash` | GitHub repo for OIDC trust |
@@ -187,7 +186,7 @@ unl3ash-gitops/
 - **Container** — Non-root user, read-only filesystem, all capabilities dropped
 - **AWS Auth (App)** — IRSA with least-privilege S3 policy (`s3:GetObject`, `s3:ListBucket`)
 - **AWS Auth (CI)** — GitHub OIDC for keyless ECR push, scoped to `repo:red512/unl3ash:*`
-- **Scanning** — Grype in CI (fail on medium+), ECR scan-on-push
+- **Scanning** — Grype in CI (fail on medium+ severity)
 - **Network** — Private subnets for nodes, public access via ALB only
 - **S3** — Public access blocked, versioning enabled, AES256 encryption
 
