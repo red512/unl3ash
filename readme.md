@@ -116,6 +116,8 @@ curl "http://localhost:3000/check-file?fileName=k8s.png"
 `Tests -> Docker Build (multi-arch) -> Push to ECR (via OIDC) -> Update GitOps Image Tag -> Slack Notification`
 
 After a successful push to ECR, the pipeline automatically updates the image tag in `unl3ash-gitops` `values.yaml` with the commit hash, triggering ArgoCD to deploy the new version.
+
+
 <img width="895" height="119" alt="image" src="https://github.com/user-attachments/assets/b40e7ec0-6d09-4d54-8850-da96c5044dda" />
 
 
