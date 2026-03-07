@@ -82,10 +82,7 @@ npm ci
 # Required env var (app throws on startup if missing)
 export BUCKET_NAME="your-bucket-name"
 
-# Development
-npx ts-node index.ts
-
-# Build, test, lint
+# Build & run
 npm run build && npm start
 npm test
 npm run lint
