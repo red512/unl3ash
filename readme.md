@@ -151,7 +151,8 @@ Terraform provisions all AWS resources using community modules.
 
 Known acceptable findings (demo scope) are suppressed via `.checkov.yml` with documented reasoning.
 
-<!-- ![Checkov Results](docs/checkov-results.png) -->
+<img width="733" height="91" alt="image" src="https://github.com/user-attachments/assets/9405914e-4482-4a51-8d9c-2fde315538ff" />
+
 
 ```bash
 cd unl3ash-terraform && terraform init && terraform plan && terraform apply
