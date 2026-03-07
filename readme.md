@@ -22,7 +22,6 @@
 ## Features
 
 - **S3 File Check** — `HEAD` object lookup via AWS SDK v3, returning 200/404/400/500
-- **Liveness Probe** — `/healthz` endpoint for Kubernetes health checks
 - **IRSA Authentication** — No hardcoded credentials; IAM Roles for Service Accounts
 - **GitOps Deployment** — ArgoCD auto-syncs from Helm chart on every push
 - **Security Scanning** — Grype vulnerability scan in CI pipeline
