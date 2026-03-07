@@ -24,7 +24,6 @@
 - **S3 File Check** — `HEAD` object lookup via AWS SDK v3, returning 200/404/400/500
 - **Liveness Probe** — `/healthz` endpoint for Kubernetes health checks
 - **IRSA Authentication** — No hardcoded credentials; IAM Roles for Service Accounts
-- **Multi-arch Docker Image** — `linux/amd64` + `linux/arm64` via Buildx
 - **GitOps Deployment** — ArgoCD auto-syncs from Helm chart on every push
 - **Security Scanning** — Grype vulnerability scan in CI pipeline
 - **HPA Autoscaling** — CPU-based horizontal pod autoscaler (1-3 replicas)
