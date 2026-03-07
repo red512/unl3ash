@@ -29,6 +29,11 @@
 - **Security Scanning** — Grype vulnerability scan in CI pipeline
 - **HPA Autoscaling** — CPU-based horizontal pod autoscaler (1-3 replicas)
 
+
+<img width="2118" height="683" alt="image" src="https://github.com/user-attachments/assets/b5d2023f-f71d-4962-8c8f-5b18f14f582e" />
+
+
+
 ## Architecture
 
 ```mermaid
