@@ -55,26 +55,23 @@ jobs:
 
       - name: Security scan with Grype
         id: scan
+        uses: anchore/scan-action@v5
+        with:
+          path: "."
+          fail-build: true
+          severity-cutoff: medium
+          output-format: table
+
+      - name: Upload scan results to summary
+        if: always()
         run: |
-          # Install Grype
-          curl -sSfL https://raw.githubusercontent.com/anchore/grype/main/install.sh | sh -s -- -b /usr/local/bin
-
           echo "## Security Scan Results" >> $GITHUB_STEP_SUMMARY
-
-          VULNS_FOUND=false
-
-          echo "### 🔍 Grype Vulnerability Scan" >> $GITHUB_STEP_SUMMARY
-          if grype dir:. --fail-on medium --quiet; then
-            echo "✅ No vulnerabilities found" >> $GITHUB_STEP_SUMMARY
+          if [[ "${{ steps.scan.outcome }}" == "success" ]]; then
+            echo "✅ No vulnerabilities found above threshold" >> $GITHUB_STEP_SUMMARY
           else
             echo "⚠️ Vulnerabilities detected" >> $GITHUB_STEP_SUMMARY
-            echo '```' >> $GITHUB_STEP_SUMMARY
-            grype dir:. --by-cve >> $GITHUB_STEP_SUMMARY || true
-            echo '```' >> $GITHUB_STEP_SUMMARY
-            VULNS_FOUND=true
           fi
-
-          echo "has-vulnerabilities=$VULNS_FOUND" >> $GITHUB_OUTPUT
+          echo "has-vulnerabilities=$([[ '${{ steps.scan.outcome }}' == 'failure' ]] && echo true || echo false)" >> $GITHUB_OUTPUT
 
   notify:
     needs: [tests, security]
@@ -82,6 +79,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Send notification
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: |
           # Determine status
           TEST_OK=$([[ "${{ needs.tests.result }}" == "success" ]] && echo "true" || echo "false")
@@ -120,4 +119,4 @@ jobs:
 
           curl -X POST -H 'Content-type: application/json' \
             --data "{\"text\":\"$MESSAGE\"}" \
-            ${{ secrets.SLACK_WEBHOOK_URL }}
+            "$SLACK_WEBHOOK_URL"

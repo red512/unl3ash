@@ -23,6 +23,12 @@ describe('GET /check-file', () => {
     mockHeadObject.mockReset();
   });
 
+  it('returns 200 on /healthz', async () => {
+    const res = await request(`http://localhost:${TEST_PORT}`).get('/healthz');
+    expect(res.status).toBe(200);
+    expect(res.text).toBe('ok');
+  });
+
   it('returns 400 when fileName query param is missing', async () => {
     const res = await request(`http://localhost:${TEST_PORT}`).get('/check-file');
     expect(res.status).toBe(400);
