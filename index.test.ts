@@ -32,11 +32,6 @@ describe('unl3ash app', () => {
       expect(res.text).toBe('ok');
     });
 
-    it('GET /readyz returns 200 ok', async () => {
-      const res = await request(BASE_URL).get('/readyz');
-      expect(res.status).toBe(200);
-      expect(res.text).toBe('ok');
-    });
   });
 
   describe('GET /check-file', () => {

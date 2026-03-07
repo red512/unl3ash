@@ -17,10 +17,6 @@ app.get('/healthz', (_req: Request, res: Response) => {
   res.status(200).send('ok');
 });
 
-app.get('/readyz', (_req: Request, res: Response) => {
-  res.status(200).send('ok');
-});
-
 app.get('/check-file', async (req: Request, res: Response) => {
   const fileName = req.query.fileName as string;
 
