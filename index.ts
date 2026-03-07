@@ -49,3 +49,4 @@ const server = app.listen(port, () => {
 process.on('SIGTERM', () => {
   server.close(() => process.exit(0));
 });
+
