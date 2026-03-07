@@ -1,5 +1,5 @@
 # Stage 1: Build TypeScript
-FROM node:20-slim AS builder
+FROM node:20.18-alpine AS builder
 
 WORKDIR /app
 
@@ -16,7 +16,7 @@ COPY tsconfig.json index.ts ./
 RUN npm run build
 
 # Stage 2: Runtime
-FROM node:20-slim AS runtime
+FROM node:20.18-alpine AS runtime
 
 WORKDIR /app
 
@@ -28,7 +28,7 @@ RUN npm ci --omit=dev
 COPY --from=builder /app/dist ./dist
 
 # Create non-root user for security
-RUN groupadd -r unl3ash && useradd -r -g unl3ash -m -d /home/unl3ash unl3ash \
+RUN addgroup -S unl3ash && adduser -S -G unl3ash -h /home/unl3ash unl3ash \
     && chown -R unl3ash:unl3ash /app
 
 USER unl3ash
@@ -36,3 +36,4 @@ USER unl3ash
 EXPOSE 3000
 
 CMD ["node", "dist/index.js"]
+

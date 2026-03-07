@@ -13,6 +13,10 @@ if (!bucketName) {
     throw new Error("[Error] No bucket name was given")
 }
 
+app.get('/healthz', (_req: Request, res: Response) => {
+  res.status(200).send('ok');
+});
+
 app.get('/check-file', async (req: Request, res: Response) => {
   const fileName = req.query.fileName as string;
 
@@ -38,6 +42,11 @@ app.get('/check-file', async (req: Request, res: Response) => {
   }
 });
 
-app.listen(port, () => {
+const server = app.listen(port, () => {
   console.log(`Server is running on http://localhost:${port}`);
 });
+
+process.on('SIGTERM', () => {
+  server.close(() => process.exit(0));
+});
+
