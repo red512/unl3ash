@@ -1,5 +1,5 @@
 # Stage 1: Build TypeScript
-FROM node:20.18-alpine AS builder
+FROM node:25.8-alpine AS builder
 
 WORKDIR /app
 
@@ -16,7 +16,7 @@ COPY tsconfig.json index.ts ./
 RUN npm run build
 
 # Stage 2: Runtime
-FROM node:20.18-alpine AS runtime
+FROM node:25.8-alpine AS runtime
 
 WORKDIR /app
 
